@@ -60,7 +60,7 @@ public:
         } \
         Bench(state, hashfunc, 0); \
     } \
-    BENCHMARK_REGISTER_F(adler32, name)->Arg(1)->Arg(8)->Arg(12)->Arg(16)->Arg(32)->Arg(64)->Arg(512)->Arg(4<<10)->Arg(32<<10)->Arg(256<<10)->Arg(4096<<10);
+    BENCHMARK_REGISTER_F(adler32, name)->Arg(1)->Arg(8)->Arg(12)->Arg(16)->Arg(32)->Arg(64)->Arg(128)->Arg(256)->Arg(512)->Arg(4<<10)->Arg(32<<10)->Arg(256<<10)->Arg(4096<<10);
 
 // Aligned
 #define ALIGNED_NAME(name) name##_aligned
@@ -72,7 +72,7 @@ public:
         } \
         Bench(state, hashfunc, 1); \
     } \
-    BENCHMARK_REGISTER_F(adler32, ALIGNED_NAME(name))->Arg(8)->Arg(12)->Arg(16)->Arg(32)->Arg(64)->Arg(512)->Arg(4<<10)->Arg(32<<10)->Arg(256<<10)->Arg(4096<<10);
+    BENCHMARK_REGISTER_F(adler32, ALIGNED_NAME(name))->Arg(8)->Arg(12)->Arg(16)->Arg(32)->Arg(64)->Arg(128)->Arg(256)->Arg(512)->Arg(4<<10)->Arg(32<<10)->Arg(256<<10)->Arg(4096<<10);
 
 // Queue both misaligned and aligned for each benchmark
 #define BENCHMARK_ADLER32(name, hashfunc, support_flag) \
@@ -92,6 +92,10 @@ BENCHMARK_ADLER32(neon, adler32_neon, test_cpu_features.arm.has_neon);
 #endif
 #ifdef ARM_NEON_DOTPROD
 BENCHMARK_ADLER32(neon_dotprod, adler32_neon_dotprod, test_cpu_features.arm.has_neon && test_cpu_features.arm.has_dotprod);
+#endif
+
+#ifdef ARM_SVE2
+BENCHMARK_ADLER32(sve, adler32_sve, test_cpu_features.arm.has_sve && test_cpu_features.arm.has_sve2 && adler32_sve_vl_supported());
 #endif
 
 #ifdef MIPS_MSA
